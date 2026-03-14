@@ -62,11 +62,34 @@ const getTeacherAttendanceHistory = async (req, res) => {
 // @access  Private
 const getTeacherAttendanceStats = async (req, res) => {
     try {
-        const { academicYear } = req.query;
+        const { academicYear, period, date } = req.query;
         const allTeachers = await Teacher.find({ status: 'Active' });
         
         const matchStage = {};
         if (academicYear) matchStage.academicYear = academicYear;
+
+        if (period && period !== 'yearly') {
+            const focusDate = date ? new Date(date) : new Date();
+            if (period === 'daily') {
+                matchStage.date = focusDate.toISOString().split('T')[0];
+            } else if (period === 'weekly') {
+                const startOfWeek = new Date(focusDate);
+                startOfWeek.setDate(focusDate.getDate() - focusDate.getDay());
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+                matchStage.date = { 
+                    $gte: startOfWeek.toISOString().split('T')[0], 
+                    $lte: endOfWeek.toISOString().split('T')[0] 
+                };
+            } else if (period === 'monthly') {
+                const startOfMonth = new Date(focusDate.getFullYear(), focusDate.getMonth(), 1);
+                const endOfMonth = new Date(focusDate.getFullYear(), focusDate.getMonth() + 1, 0);
+                matchStage.date = { 
+                    $gte: startOfMonth.toISOString().split('T')[0], 
+                    $lte: endOfMonth.toISOString().split('T')[0] 
+                };
+            }
+        }
 
         const attendanceStats = await TeacherAttendance.aggregate([
             { $match: matchStage },
@@ -78,6 +101,7 @@ const getTeacherAttendanceStats = async (req, res) => {
                     lateCount: { $sum: { $cond: [{ $eq: ['$status', 'L'] }, 1, 0] } },
                     totalDays: { $sum: 1 },
                     checkIns: { $push: '$checkIn' },
+                    checkOuts: { $push: '$checkOut' },
                     totalMinutesWorked: {
                         $sum: {
                             $cond: [
@@ -103,10 +127,12 @@ const getTeacherAttendanceStats = async (req, res) => {
                 lateCount: 0,
                 totalDays: 0,
                 checkIns: [],
+                checkOuts: [],
                 totalMinutesWorked: 0
             };
 
             const validCheckins = s.checkIns.filter(c => c);
+            const validCheckouts = s.checkOuts.filter(c => c);
             let avgCheckIn = null;
             if (validCheckins.length > 0) {
                 const totalCheckInMinutes = validCheckins.reduce((acc, c) => {
@@ -128,10 +154,14 @@ const getTeacherAttendanceStats = async (req, res) => {
                 lateCount: s.lateCount,
                 totalDays: s.totalDays,
                 avgCheckIn: avgCheckIn,
-                avgCheckInMinutes: validCheckins.length > 0 ? (s.checkIns.filter(c => c).reduce((acc, c) => {
-                    const date = new Date(c);
-                    return acc + (date.getHours() * 60 + date.getMinutes());
+                avgCheckInMinutes: validCheckins.length > 0 ? (validCheckins.reduce((acc, c) => {
+                    const d = new Date(c);
+                    return acc + (d.getHours() * 60 + d.getMinutes());
                 }, 0) / validCheckins.length) : 1440,
+                avgCheckOutMinutes: validCheckouts.length > 0 ? (validCheckouts.reduce((acc, c) => {
+                    const d = new Date(c);
+                    return acc + (d.getHours() * 60 + d.getMinutes());
+                }, 0) / validCheckouts.length) : 0,
                 consistencyColor: s.lateCount > 3 ? 'text-red-600' : 'text-emerald-600',
                 hoursWorked: (s.totalMinutesWorked / 60).toFixed(1)
             };
@@ -211,6 +241,7 @@ const clockInTeacher = async (req, res) => {
         let startMin = 7 * 60 + 30; // Default 07:30
         let lateMin = 8 * 60;       // Default 08:00
         let absentMin = 9 * 60;     // Default 09:00
+        let checkInStartMin = 6 * 60; // Default 06:00
 
         if (config) {
             const [sh, sm] = config.startTime.split(':').map(Number);
@@ -220,6 +251,15 @@ const clockInTeacher = async (req, res) => {
             startMin = sh * 60 + sm;
             lateMin = lh * 60 + lm;
             absentMin = ah * 60 + am;
+            
+            if (config.checkInStart) {
+                const [cish, cism] = config.checkInStart.split(':').map(Number);
+                checkInStartMin = cish * 60 + cism;
+            }
+        }
+
+        if (totalMin < checkInStartMin) {
+            return res.status(400).json({ message: `Check-in starts from ${config?.checkInStart || '06:00'}` });
         }
 
         let status = 'P'; 
@@ -230,10 +270,11 @@ const clockInTeacher = async (req, res) => {
         }
 
         const attendance = await TeacherAttendance.findOneAndUpdate(
-            { teacherId, date, academicYear },
+            { teacherId, date },
             {
                 teacherName,
                 status,
+                academicYear,
                 $setOnInsert: { checkIn: now }
             },
             { upsert: true, new: true }
@@ -257,7 +298,20 @@ const clockInTeacher = async (req, res) => {
 const clockOutTeacher = async (req, res) => {
     try {
         const { teacherId, academicYear } = req.body;
-        const date = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const hour = now.getHours();
+        const minute = now.getMinutes();
+        const totalMin = hour * 60 + minute;
+        const date = now.toISOString().split('T')[0];
+
+        const config = await AttendanceConfig.findOne({ type: 'teacher', isActive: true });
+        if (config && config.checkOutLimit) {
+            const [colh, colm] = config.checkOutLimit.split(':').map(Number);
+            const checkOutLimitMin = colh * 60 + colm;
+            if (totalMin > checkOutLimitMin) {
+                return res.status(400).json({ message: `Check-out limit exceeded (${config.checkOutLimit}). Please contact Admin.` });
+            }
+        }
 
         const attendance = await TeacherAttendance.findOneAndUpdate(
             { teacherId, date, academicYear },

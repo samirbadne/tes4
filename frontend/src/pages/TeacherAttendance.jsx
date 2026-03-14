@@ -17,6 +17,7 @@ const TeacherAttendance = () => {
     const [attendanceRows, setAttendanceRows] = useState([]);
     const [search, setSearch] = useState('');
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [period, setPeriod] = useState('daily');
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState(null);
 
@@ -47,7 +48,7 @@ const TeacherAttendance = () => {
 
     const fetchStats = async () => {
         try {
-            const { data } = await axios.get(`/api/teacher-attendance/stats?academicYear=${selectedYear}`, {
+            const { data } = await axios.get(`/api/teacher-attendance/stats?academicYear=${selectedYear}&period=${period}&date=${date}`, {
                 headers: { Authorization: `Bearer ${user.token}` }
             });
             setStats(data);
@@ -80,7 +81,7 @@ const TeacherAttendance = () => {
             setLoading(false);
         };
         loadData();
-    }, [date, selectedYear]);
+    }, [date, selectedYear, period]);
 
     const filtered = attendanceRows.filter(item =>
         item.teacherName.toLowerCase().includes(search.toLowerCase())
@@ -224,6 +225,16 @@ const TeacherAttendance = () => {
                         <Printer className="w-3.5 h-3.5" /> Print
                     </button>
                     <select
+                        value={period}
+                        onChange={e => setPeriod(e.target.value)}
+                        className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-purple-600 font-black outline-none cursor-pointer hover:border-purple-600 no-print shadow-sm"
+                    >
+                        <option value="daily">Maalin (Daily)</option>
+                        <option value="weekly">Isbuuc (Weekly)</option>
+                        <option value="monthly">Bil (Monthly)</option>
+                        <option value="yearly">Sannad (Yearly)</option>
+                    </select>
+                    <select
                         value={selectedYear}
                         onChange={e => setSelectedYear(e.target.value)}
                         className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-blue-600 font-black outline-none cursor-pointer hover:border-[#2563EB] no-print shadow-sm"
@@ -282,6 +293,25 @@ const TeacherAttendance = () => {
                     </p>
                     <p className="text-xs text-amber-600 mt-1 font-medium flex items-center gap-1">
                         <AlertTriangle className="h-3 w-3" /> {stats?.mostLateTeacher?.lateCount || 0} Times Late
+                    </p>
+                </div>
+
+                {/* Earliest Arriver */}
+                <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group col-span-1">
+                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <TrendingUp className="h-16 w-16 text-purple-500" />
+                    </div>
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="p-2 bg-purple-50 rounded-lg">
+                            <Clock className="h-5 w-5 text-purple-600" />
+                        </div>
+                        <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Earliest Check-In</p>
+                    </div>
+                    <p className="text-xl font-bold text-gray-900 truncate">
+                        {stats?.earlyBird ? stats.earlyBird.teacherName : 'N/A'}
+                    </p>
+                    <p className="text-xs text-purple-600 mt-1 font-medium flex items-center gap-1">
+                        <Clock className="h-3 w-3" /> Avg Start: {stats?.earlyBird ? new Date(stats.earlyBird.avgCheckInMinutes * 60 * 1000).toISOString().substring(11, 16) : '--:--'}
                     </p>
                 </div>
 
@@ -351,7 +381,35 @@ const TeacherAttendance = () => {
                         </div>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    {/* Printable Report Table */}
+                    <div className="print-only mt-8 pb-8">
+                        <table className="w-full text-sm border-collapse">
+                            <thead>
+                                <tr className="bg-gray-100">
+                                    <th className="p-2 text-left border">Magaca Macalinka</th>
+                                    <th className="p-2 text-left border">Saacada Bilaabay (Avg)</th>
+                                    <th className="p-2 text-left border">Saacada Dhameeyey (Avg)</th>
+                                    <th className="p-2 text-left border">Saacado Shaqeeyey</th>
+                                    <th className="p-2 text-center border">Ku Imaaday Xilliga (P)</th>
+                                    <th className="p-2 text-center border">Soo Daahay (L)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {stats?.stats?.map((s) => (
+                                    <tr key={s.teacherId}>
+                                        <td className="p-2 border font-bold">{s.teacherName}</td>
+                                        <td className="p-2 border">{s.avgCheckInMinutes < 1440 ? new Date(s.avgCheckInMinutes * 60 * 1000).toISOString().substring(11, 16) : '--:--'}</td>
+                                        <td className="p-2 border">{s.avgCheckOutMinutes > 0 ? new Date(s.avgCheckOutMinutes * 60 * 1000).toISOString().substring(11, 16) : '--:--'}</td>
+                                        <td className="p-2 border">{s.hoursWorked} Saacadood</td>
+                                        <td className="p-2 border text-center">{s.presentCount}</td>
+                                        <td className="p-2 border text-center">{s.lateCount}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="overflow-x-auto no-print">
                         <table className="w-full text-sm">
                             <thead className="bg-gray-50/80 text-gray-500 uppercase text-[10px] font-bold tracking-widest">
                                 <tr>

@@ -282,23 +282,23 @@ const TeacherStats = ({ data = {}, onClockIn, onClockOut }) => {
                             <p className="text-[10px] font-bold text-[#3B82F6]">Recording your check-in/out will sync with administration logs.</p>
                         </div>
 
-                        {/* Control Button */}
+                        {/* Control Button - Styled as STMS Pill */}
                         {!hasCheckedIn ? (
                             <button 
                                 onClick={() => onClockIn(data.teacherId, data.teacherName)}
-                                className="w-full bg-[#2563EB] text-white py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all flex items-center justify-center gap-3 active:scale-95 group"
+                                className="w-full py-4 bg-gradient-to-b from-red-500 via-red-600 to-red-800 text-white rounded-full border border-red-900 shadow-[0_4px_10px_rgba(220,38,38,0.4),inset_0_2px_4px_rgba(255,255,255,0.4)] hover:brightness-110 active:scale-95 transition-all font-black text-xs uppercase tracking-widest flex items-center justify-center gap-1.5"
                             >
-                                <Save className="h-4 w-4 text-blue-200 group-hover:text-white" /> SUBMIT CHECK-IN
+                                <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div> IN SCHOOL
                             </button>
                         ) : !hasCheckedOut ? (
                             <button 
                                 onClick={() => onClockOut(data.teacherId)}
-                                className="w-full bg-[#F59E0B] text-white py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-amber-100 hover:bg-amber-600 transition-all flex items-center justify-center gap-3 active:scale-95 group"
+                                className="w-full py-4 bg-gradient-to-b from-amber-400 via-amber-600 to-amber-700 text-white rounded-full border border-amber-800 shadow-[0_4px_10px_rgba(217,119,6,0.4),inset_0_2px_4px_rgba(255,255,255,0.4)] hover:brightness-110 active:scale-95 transition-all font-black text-xs uppercase tracking-widest flex items-center justify-center gap-1.5"
                             >
-                                <Save className="h-4 w-4 text-amber-200 group-hover:text-white" /> SUBMIT CHECK-OUT
+                                <Clock className="w-3 h-3 text-white" /> OUT SCHOOL
                             </button>
                         ) : (
-                            <div className="w-full bg-slate-50 text-slate-400 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest text-center border border-slate-100">
+                            <div className="w-full bg-slate-50 text-slate-400 py-4 rounded-full font-black text-[10px] uppercase tracking-widest text-center border border-slate-100">
                                 SHIFT COMPLETED
                             </div>
                         )}

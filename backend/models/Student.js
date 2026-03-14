@@ -70,6 +70,10 @@ const studentSchema = mongoose.Schema({
     isResultsLocked: {
         type: Boolean,
         default: false
+    },
+    tuitionFee: {
+        type: Number,
+        default: 0
     }
 }, {
     timestamps: true

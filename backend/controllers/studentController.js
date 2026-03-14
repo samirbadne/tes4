@@ -242,7 +242,8 @@ export const importStudents = async (req, res) => {
                     status: studentData['Status'] || studentData.status || 'Enrolled',
                     dob: dob,
                     username: studentData.username || studentData.email || `student${newId}@gmail.com`,
-                    email: studentData.email || studentData.username || `student${newId}@gmail.com`
+                    email: studentData.email || studentData.username || `student${newId}@gmail.com`,
+                    tuitionFee: studentData['Tuition Fee'] || studentData.tuitionFee || 0
                 };
 
                 // Validate required

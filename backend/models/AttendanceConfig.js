@@ -19,6 +19,14 @@ const attendanceConfigSchema = mongoose.Schema({
         type: String, // 'HH:mm' e.g. '09:00'
         required: true
     },
+    checkInStart: {
+        type: String, // 'HH:mm' e.g. '06:00'
+        default: '06:00'
+    },
+    checkOutLimit: {
+        type: String, // 'HH:mm' e.g. '18:00'
+        default: '18:00'
+    },
     isActive: {
         type: Boolean,
         default: true

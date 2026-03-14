@@ -110,7 +110,17 @@ export const getDashboardStats = async (req, res) => {
                     myAttendance: myAttendance ? {
                         checkIn: myAttendance.checkIn,
                         checkOut: myAttendance.checkOut,
-                        status: myAttendance.status
+                        status: myAttendance.status,
+                        duration: (() => {
+                            if (myAttendance.checkIn && myAttendance.checkOut) {
+                                const diffMs = new Date(myAttendance.checkOut) - new Date(myAttendance.checkIn);
+                                const totalMinutes = Math.floor(diffMs / (1000 * 60));
+                                const h = Math.floor(totalMinutes / 60);
+                                const m = totalMinutes % 60;
+                                return `${h}h ${m}m`;
+                            }
+                            return '-';
+                        })()
                     } : null,
                     teacherId: teacher.id,
                     teacherName: teacher.name
@@ -227,7 +237,7 @@ export const getDashboardStats = async (req, res) => {
             const yearPrefix = targetYear.slice(0, 4);
             allExpenses = allExpenses.filter(e => 
                 e.academicYear === targetYear || 
-                (!e.academicYear && e.date && e.toISOString().split('T')[0].startsWith(yearPrefix))
+                (!e.academicYear && e.date && e.date.toISOString().split('T')[0].startsWith(yearPrefix))
             );
         }
 
@@ -278,8 +288,11 @@ export const getDashboardStats = async (req, res) => {
         const teacherAttendanceList = teacherAttendanceToday.map(record => {
             let duration = '-';
             if (record.checkIn && record.checkOut) {
-                const diff = (new Date(record.checkOut) - new Date(record.checkIn)) / (1000 * 60 * 60);
-                duration = `${diff.toFixed(1)} hrs`;
+                const diffMs = new Date(record.checkOut) - new Date(record.checkIn);
+                const totalMinutes = Math.floor(diffMs / (1000 * 60));
+                const h = Math.floor(totalMinutes / 60);
+                const m = totalMinutes % 60;
+                duration = `${h}h ${m}m`;
             }
             return {
                 name: record.teacherName,

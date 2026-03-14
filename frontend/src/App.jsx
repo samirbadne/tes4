@@ -74,7 +74,7 @@ function App() {
               <Route path="teachers" element={<Teachers />} />
               <Route path="attendance" element={<Attendance />} />
               <Route path="attendance-teacher" element={<TeacherAttendance />} />
-              <Route path="attendance/create-time" element={<CreateTime />} />
+              <Route path="attendance-teacher/policy" element={<CreateTime />} />
               <Route path="exams/settings" element={<ExamSettings />} />
               <Route path="exams/marks" element={<MarksEntry />} />
               <Route path="exams/results" element={<StudentResults />} />

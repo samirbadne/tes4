@@ -79,8 +79,8 @@ const Sidebar = ({ isOpen, onClose }) => {
             title: 'ATTENDANCE', icon: <Calendar className="h-5 w-5" />, roles: ['admin', 'teacher', 'student'],
             submenu: [
                 { title: 'Student Attendance', path: '/dashboard/attendance', icon: <UserCheck className="h-4 w-4" />, roles: ['admin', 'teacher', 'student'] },
-                { title: 'Attendance Teacher', path: '/dashboard/attendance-teacher', icon: <Clock className="h-4 w-4" />, roles: ['admin'] },
-                { title: 'Attendance Settings', path: '/dashboard/attendance/create-time', icon: <Settings className="h-4 w-4" />, roles: ['admin'] },
+                { title: 'Attendance Report', path: '/dashboard/attendance-teacher', icon: <Clock className="h-4 w-4" />, roles: ['admin'] },
+                { title: 'Time Settings', path: '/dashboard/attendance-teacher/policy', icon: <Settings className="h-4 w-4" />, roles: ['admin'] },
             ]
         },
         {
