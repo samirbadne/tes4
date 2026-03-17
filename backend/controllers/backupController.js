@@ -11,6 +11,7 @@ import Subject from '../models/Subject.js';
 import Teacher from '../models/Teacher.js';
 import TeacherAttendance from '../models/TeacherAttendance.js';
 import User from '../models/User.js';
+import LessonLog from '../models/LessonLog.js';
 
 // @desc    Export all data as JSON
 // @route   GET /api/backup/export
@@ -30,7 +31,8 @@ export const exportData = async (req, res) => {
             subjects: await Subject.find(),
             teachers: await Teacher.find(),
             teacherAttendances: await TeacherAttendance.find(),
-            users: await User.find().select('-password') // Exclude passwords for safety
+            users: await User.find().select('-password'), // Exclude passwords for safety
+            lessonLogs: await LessonLog.find()
         };
 
         res.json(data);
@@ -64,7 +66,8 @@ export const importData = async (req, res) => {
             subjects: Subject,
             teachers: Teacher,
             teacherAttendances: TeacherAttendance,
-            users: User
+            users: User,
+            lessonLogs: LessonLog
         };
 
         const summary = {};

@@ -34,12 +34,12 @@ const MarksEntry = () => {
                     const teacherProfile = user.teacherData;
                     if (teacherProfile) {
                         if (teacherProfile.assignedClasses) {
-                            const assignedNames = teacherProfile.assignedClasses.split(',').map(s => s.trim());
-                            currentGrades = gRes.data.filter(g => assignedNames.includes(g.name));
+                            const assignedNames = teacherProfile.assignedClasses.split(',').map(s => s.trim().toLowerCase());
+                            currentGrades = gRes.data.filter(g => assignedNames.includes(g.name.trim().toLowerCase()));
                         }
                         if (teacherProfile.subject) {
-                            const assignedSubjectNames = teacherProfile.subject.split(',').map(s => s.trim());
-                            currentSubjects = sRes.data.filter(sub => assignedSubjectNames.includes(sub.name));
+                            const assignedSubjectNames = teacherProfile.subject.split(',').map(s => s.trim().toLowerCase());
+                            currentSubjects = sRes.data.filter(sub => assignedSubjectNames.includes(sub.name.trim().toLowerCase()));
                         }
                     } else {
                         // Fallback to fetch if data not in session
@@ -47,12 +47,12 @@ const MarksEntry = () => {
                         const foundTeacher = teachers.find(t => t.username === user.username);
                         if (foundTeacher) {
                             if (foundTeacher.assignedClasses) {
-                                const assignedNames = foundTeacher.assignedClasses.split(',').map(s => s.trim());
-                                currentGrades = gRes.data.filter(g => assignedNames.includes(g.name));
+                                const assignedNames = foundTeacher.assignedClasses.split(',').map(s => s.trim().toLowerCase());
+                                currentGrades = gRes.data.filter(g => assignedNames.includes(g.name.trim().toLowerCase()));
                             }
                             if (foundTeacher.subject) {
-                                const assignedSubjectNames = foundTeacher.subject.split(',').map(s => s.trim());
-                                currentSubjects = sRes.data.filter(sub => assignedSubjectNames.includes(sub.name));
+                                const assignedSubjectNames = foundTeacher.subject.split(',').map(s => s.trim().toLowerCase());
+                                currentSubjects = sRes.data.filter(sub => assignedSubjectNames.includes(sub.name.trim().toLowerCase()));
                             }
                         }
                     }
@@ -78,8 +78,14 @@ const MarksEntry = () => {
 
         setLoading(true);
         try {
-            // Fetch students for the grade
-            const { data: studentList } = await axios.get(`/api/students?grade=${selection.grade}`, config);
+            // Fetch students for the grade with Enrolled/Active status via params
+            const { data: studentList } = await axios.get('/api/students', {
+                ...config,
+                params: {
+                    grade: selection.grade,
+                    status: 'Enrolled'
+                }
+            });
             setStudents(studentList);
 
             // Fetch existing marks for this combo

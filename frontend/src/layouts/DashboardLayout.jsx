@@ -104,7 +104,7 @@ const DashboardLayout = () => {
                 </header>
 
                 {/* Page Content - Optimized for all screens from Mobile to 4K */}
-                <main className="flex-1 overflow-x-hidden overflow-y-auto p-3 md:p-6 lg:p-8 xl:p-10" style={bgStyle}>
+                <main className="flex-1 overflow-x-hidden overflow-y-auto dashboard-container" style={bgStyle}>
                     <div className="max-w-[1600px] mx-auto w-full">
                         <Outlet />
                     </div>

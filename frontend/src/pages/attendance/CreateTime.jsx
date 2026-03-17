@@ -13,32 +13,28 @@ const Modal = ({ title, onClose, onSave, form, setForm, saving }) => (
             <div className="px-6 py-5 grid grid-cols-1 gap-4">
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 text-purple-600">Earliest Check-In (Opens)</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wide mb-1 text-purple-600">Earliest Check-In (Opens)</label>
                         <input type="time" value={form.checkInStart} onChange={e => setForm({ ...form, checkInStart: e.target.value })} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-purple-500 transition-colors" />
                     </div>
                     <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 text-blue-600">Standard Start</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wide mb-1 text-blue-600">Standard Start</label>
                         <input type="time" value={form.startTime} onChange={e => setForm({ ...form, startTime: e.target.value })} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#2563EB] transition-colors" />
                     </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4 mt-2">
                     <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 text-amber-500">Late Limit</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wide mb-1 text-amber-500">Late Limit</label>
                         <input type="time" value={form.lateTime} onChange={e => setForm({ ...form, lateTime: e.target.value })} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-500 transition-colors" />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 text-red-500">Absent Limit</label>
-                        <input type="time" value={form.absentTime} onChange={e => setForm({ ...form, absentTime: e.target.value })} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500 transition-colors" />
                     </div>
                 </div>
                 <div className="mt-2">
-                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 text-pink-500">Latest Check-Out (Closes)</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wide mb-1 text-pink-500">Latest Check-Out (Closes)</label>
                     <input type="time" value={form.checkOutLimit} onChange={e => setForm({ ...form, checkOutLimit: e.target.value })} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-pink-500 transition-colors" />
                 </div>
             </div>
             <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
                 <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>
-                <button disabled={saving} onClick={onSave} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#2563EB] rounded-xl hover:bg-[#1d4ed8] transition-colors disabled:bg-blue-300">
+                <button disabled={saving} onClick={onSave} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#2563EB] rounded-xl hover:bg-primary-700 transition-colors disabled:bg-blue-300">
                     {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save className="h-4 w-4" />}
                     Save Settings
                 </button>
@@ -195,8 +191,8 @@ const CreateTime = () => {
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead className="bg-[#2563EB] text-white uppercase text-[11px] tracking-wide">
-                            <tr>{['Policy Name', 'System Opens', 'Standard Start', 'Mark Late', 'Absent Mark', 'System Closes', 'Actions'].map(h => (
-                                <th key={h} className="px-5 py-3 text-left font-bold border-r border-[#1d4ed8] whitespace-nowrap">{h}</th>
+                            <tr>{['Policy Name', 'System Opens', 'Standard Start', 'Mark Late', 'System Closes', 'Actions'].map(h => (
+                                <th key={h} className="px-5 py-3 text-left font-bold border-r border-primary-700 whitespace-nowrap">{h}</th>
                             ))}</tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 bg-white">
@@ -215,9 +211,6 @@ const CreateTime = () => {
                                         </td>
                                         <td className="px-5 py-3.5 text-amber-700 font-bold bg-amber-50/50">
                                             {p.lateTime}
-                                        </td>
-                                        <td className="px-5 py-3.5 text-red-700 font-bold bg-red-50/50">
-                                            {p.absentTime}
                                         </td>
                                         <td className="px-5 py-3.5 text-pink-700 font-bold bg-pink-50/50">
                                             {p.checkOutLimit}

@@ -134,8 +134,12 @@ const Students = () => {
         fetchGrades();
     }, [user]);
 
-    const grades = ['All', ...Array.from(new Set(data.map(s => s.grade)))];
-    const filtered = data.filter(s => s.name.toLowerCase().includes(search.toLowerCase()) && (gradeFilter === 'All' || s.grade === gradeFilter));
+    const grades = ['All', ...Array.from(new Set(data.map(s => s.grade?.trim()).filter(Boolean)))];
+    const filtered = data.filter(s => {
+        const matchesSearch = s.name.toLowerCase().includes(search.toLowerCase());
+        const matchesGrade = gradeFilter === 'All' || (s.grade && s.grade.toLowerCase().trim() === gradeFilter.toLowerCase().trim());
+        return matchesSearch && matchesGrade;
+    });
 
     const openAdd = () => { setForm({ ...empty }); setModal('add'); };
     const openEdit = i => { setSelected(i); setForm({ ...i }); setModal('edit'); };
@@ -226,7 +230,7 @@ const Students = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 no-print px-1 sm:px-0">
+            <div className="card-grid mb-6 no-print px-1 sm:px-0">
                 {[
                     { label: 'Total Students', value: data.length, sub: 'All grades', icon: <Users className="h-4 w-4 text-blue-600" />, color: 'bg-blue-50/50' },
                     { label: 'Active', value: data.filter(d => d.status === 'Active').length, sub: 'Enrolled', icon: <UserCheck className="h-4 w-4 text-emerald-600" />, color: 'bg-emerald-50/50' },
@@ -259,7 +263,7 @@ const Students = () => {
                         <ChevronDown className="h-3.5 w-3.5 text-blue-400" />
                     </div>
                 </div>
-                <div className="table-responsive-container no-scrollbar">
+                <div className="table-responsive-container no-scrollbar pb-4">
                     <table className="w-full text-sm">
                         <thead className="bg-gray-50 text-gray-500 uppercase text-xs tracking-wide">
                             <tr>

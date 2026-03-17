@@ -28,6 +28,7 @@ import MyFee from './pages/MyFee';
 import Staff from './pages/Staff';
 import PasswordRequests from './pages/PasswordRequests';
 import DashboardSettings from './pages/DashboardSettings';
+import BrandingSettings from './pages/BrandingSettings';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -51,10 +52,8 @@ function App() {
       <AuthProvider>
         <AcademicYearProvider>
           <Routes>
-            {/* Public Website Routes */}
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
+            {/* Redirect root to login */}
+            <Route path="/" element={<Navigate to="/login" replace />} />
 
             {/* Authentication Routes */}
             <Route path="/login" element={<Login />} />
@@ -90,6 +89,7 @@ function App() {
               <Route path="staff" element={<Staff />} />
               <Route path="reset-requests" element={<PasswordRequests />} />
               <Route path="dashboard-settings" element={<DashboardSettings />} />
+              <Route path="branding" element={<BrandingSettings />} />
             </Route>
             {/* Fallback route */}
             <Route path="*" element={<Navigate to="/" replace />} />

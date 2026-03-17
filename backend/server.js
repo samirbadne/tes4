@@ -19,6 +19,7 @@ import periodRoutes from './routes/period.js';
 import backupRoutes from './routes/backup.js';
 import resetRequestRoutes from './routes/resetRequest.js';
 import expenseRoutes from './routes/expense.js';
+import lessonLogRoutes from './routes/lessonLog.js';
 import { bulkToggleStudentResultsLock } from './controllers/studentController.js';
 import { protect, adminOnly } from './middleware/authMiddleware.js';
 
@@ -58,6 +59,7 @@ app.use('/api/academic-years', academicYearRoutes);
 app.use('/api/periods', periodRoutes);
 app.use('/api/backup', backupRoutes);
 app.use('/api/reset-requests', resetRequestRoutes);
+app.use('/api/lesson-logs', lessonLogRoutes);
 
 // Direct test route
 app.post('/api/direct-bulk-lock', protect, adminOnly, bulkToggleStudentResultsLock);

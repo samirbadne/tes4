@@ -49,15 +49,20 @@
 
   /* Make tables more usable on mobile by hinting at scroll */
   .table-responsive-container {
-    @apply overflow-x-auto relative;
+    overflow-x: auto;
+    position: relative;
     -webkit-overflow-scrolling: touch;
+    width: 100%;
   }
   
-  /* Stacking form grids on very small screens */
-  .grid-responsive {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
+  /* Shared responsive padding */
+  .dashboard-container {
+    @apply p-4 sm:p-6 lg:p-8 xl:p-10;
+  }
+
+  /* Grid for cards that stacks on mobile */
+  .card-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6;
   }
 }
 

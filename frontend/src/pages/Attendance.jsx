@@ -134,9 +134,8 @@ const Attendance = () => {
                 return;
             }
 
-            // For admins/teachers - availableClasses are already set in useEffect
-            const { data: allStudents } = await axios.get('/api/students', authConfig);
-            const filtered = allStudents.filter(s => s.grade === selectedClass);
+            // For admins/teachers - Fetch students for selected grade with Enrolled status
+            const { data: filtered } = await axios.get(`/api/students?grade=${selectedClass}&status=Enrolled`, authConfig);
             setStudents(filtered);
 
             const { data: existingAttendance } = await axios.get(

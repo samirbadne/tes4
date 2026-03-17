@@ -9,11 +9,8 @@ export const getTeachers = async (req, res) => {
         const { status } = req.query;
         let query = {};
         if (status) query.status = status;
-        // If no status provided, we might still want all for admin management, 
-        // but for general lists, Active is usually preferred.
-        // Let's allow specific filtering.
         
-        const teachers = await Teacher.find(query);
+        const teachers = await Teacher.find(query).sort({ name: 1 });
         res.json(teachers);
     } catch (error) {
         console.error('Get teachers error:', error);

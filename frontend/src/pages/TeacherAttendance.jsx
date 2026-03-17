@@ -206,16 +206,28 @@ const TeacherAttendance = () => {
 
             {/* Print Header */}
             <div className="print-header">
-                <h1 className="text-2xl font-black text-gray-900 uppercase">Teacher Attendance Report</h1>
-                <div className="flex gap-6 mt-1 text-xs font-bold text-gray-600">
-                    <p>Date: {date}</p>
-                    <p>Total Teachers: {teachers.length}</p>
+                <div className="flex justify-between items-start border-b-2 border-gray-900 pb-4 mb-6">
+                    <div>
+                        <h1 className="text-2xl font-black text-gray-900 uppercase">Warbixinta Xaadirinta Shaqaalaha</h1>
+                        <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Employee Attendance Report</p>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-sm font-black text-gray-900">{selectedYear}</p>
+                        <p className="text-xs font-bold text-gray-600 uppercase">Xilliga: {period === 'daily' ? 'Maalinle' : period === 'weekly' ? 'Isbuucle' : period === 'monthly' ? 'Bishle' : 'Sanadle'}</p>
+                    </div>
+                </div>
+                <div className="flex gap-8 mb-4 text-[10px] font-bold text-gray-600 uppercase tracking-wider">
+                    <p>Taariikhda: {date}</p>
+                    <p>Wadarta Shaqaalaha: {teachers.length}</p>
+                    <p>Xaadir: {stats?.present || 0}</p>
+                    <p>Maqan: {stats?.absent || 0}</p>
+                    <p>Soo Daahay: {stats?.late || 0}</p>
                 </div>
             </div>
             <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 px-2 sm:px-0">
                 <div className="text-center sm:text-left">
-                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Teacher Attendance History</h1>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1 uppercase font-black tracking-widest">Teacher tracking and statistics</p>
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Employee Attendance History</h1>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1 uppercase font-black tracking-widest">Employee tracking and statistics</p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
                     <button
@@ -256,107 +268,7 @@ const TeacherAttendance = () => {
                 </div>
             </div>
 
-            {/* Statistics Section - Responsive Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-                {/* Best Teacher */}
-                <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <Star className="h-16 w-16 text-yellow-500" />
-                    </div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-yellow-50 rounded-lg">
-                            <Star className="h-5 w-5 text-yellow-600" />
-                        </div>
-                        <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Best Performing</p>
-                    </div>
-                    <p className="text-xl font-bold text-gray-900 truncate">
-                        {stats?.bestTeacher ? stats.bestTeacher.teacherName : 'N/A'}
-                    </p>
-                    <p className="text-xs text-emerald-600 mt-1 font-medium flex items-center gap-1">
-                        <TrendingUp className="h-3 w-3" /> {stats?.bestTeacher?.presentCount || 0} Days Present
-                    </p>
-                </div>
 
-                {/* Most Late */}
-                <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group col-span-1">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <Clock className="h-16 w-16 text-amber-500" />
-                    </div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-amber-50 rounded-lg">
-                            <Clock className="h-5 w-5 text-amber-600" />
-                        </div>
-                        <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Most Late Arrival</p>
-                    </div>
-                    <p className="text-xl font-bold text-gray-900 truncate">
-                        {stats?.mostLateTeacher ? stats.mostLateTeacher.teacherName : 'N/A'}
-                    </p>
-                    <p className="text-xs text-amber-600 mt-1 font-medium flex items-center gap-1">
-                        <AlertTriangle className="h-3 w-3" /> {stats?.mostLateTeacher?.lateCount || 0} Times Late
-                    </p>
-                </div>
-
-                {/* Earliest Arriver */}
-                <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group col-span-1">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <TrendingUp className="h-16 w-16 text-purple-500" />
-                    </div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-purple-50 rounded-lg">
-                            <Clock className="h-5 w-5 text-purple-600" />
-                        </div>
-                        <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Earliest Check-In</p>
-                    </div>
-                    <p className="text-xl font-bold text-gray-900 truncate">
-                        {stats?.earlyBird ? stats.earlyBird.teacherName : 'N/A'}
-                    </p>
-                    <p className="text-xs text-purple-600 mt-1 font-medium flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> Avg Start: {stats?.earlyBird ? new Date(stats.earlyBird.avgCheckInMinutes * 60 * 1000).toISOString().substring(11, 16) : '--:--'}
-                    </p>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="p-2 bg-blue-50 rounded-lg">
-                            <UserCheck className="w-5 h-5 text-[#2563EB]" />
-                        </div>
-                        <TrendingUp className="w-4 h-4 text-[#2563EB]" />
-                    </div>
-                    <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">Present Today</p>
-                    <h3 className="text-2xl font-black text-gray-900">{stats?.present || 0}</h3>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="p-2 bg-red-50 rounded-lg">
-                            <AlertCircle className="w-5 h-5 text-red-600" />
-                        </div>
-                        <TrendingDown className="w-4 h-4 text-red-500" />
-                    </div>
-                    <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">Absent Today</p>
-                    <h3 className="text-2xl font-black text-gray-900">{stats?.absent || 0}</h3>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="p-2 bg-amber-50 rounded-lg">
-                            <Clock className="w-5 h-5 text-amber-600" />
-                        </div>
-                    </div>
-                    <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">Late Arrivals</p>
-                    <h3 className="text-2xl font-black text-gray-900">{stats?.late || 0}</h3>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="p-2 bg-blue-50 rounded-lg">
-                            <Calendar className="w-5 h-5 text-[#2563EB]" />
-                        </div>
-                    </div>
-                    <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">Avg Attendance</p>
-                    <h3 className="text-2xl font-black text-gray-900">{stats?.avgAttendance || '0%'}</h3>
-                </div>
-            </div>
 
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
                     <div className="px-4 py-5 border-b border-gray-100 flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between bg-gray-50/50 no-print">
@@ -364,7 +276,7 @@ const TeacherAttendance = () => {
                             <Search className="h-4 w-4 text-gray-400 shrink-0" />
                             <input
                                 type="text"
-                                placeholder="Search teacher by name..."
+                                placeholder="Search employee by name..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                                 className="bg-transparent text-sm text-gray-600 outline-none w-full placeholder-gray-400"
@@ -376,7 +288,7 @@ const TeacherAttendance = () => {
                                 onClick={markAllPresent}
                                 className="px-4 py-2 text-xs font-bold bg-white text-[#2563EB] rounded-xl border border-blue-200 hover:bg-blue-50 transition-all shadow-sm active:scale-95"
                             >
-                                Mark All Present
+                                Dhammaan Jooga (Mark All Present)
                             </button>
                         </div>
                     </div>
@@ -386,7 +298,7 @@ const TeacherAttendance = () => {
                         <table className="w-full text-sm border-collapse">
                             <thead>
                                 <tr className="bg-gray-100">
-                                    <th className="p-2 text-left border">Magaca Macalinka</th>
+                                    <th className="p-2 text-left border">Magaca Shaqaalaha</th>
                                     <th className="p-2 text-left border">Saacada Bilaabay (Avg)</th>
                                     <th className="p-2 text-left border">Saacada Dhameeyey (Avg)</th>
                                     <th className="p-2 text-left border">Saacado Shaqeeyey</th>
@@ -463,9 +375,9 @@ const TeacherAttendance = () => {
                                         <td className="px-6 py-4 min-w-[280px]">
                                             <div className="flex gap-1.5">
                                                 {[
-                                                    { label: 'Present', val: 'P' },
-                                                    { label: 'Absent', val: 'A' },
-                                                    { label: 'Late', val: 'L' }
+                                                    { label: 'Jooga (Present)', val: 'P' },
+                                                    { label: 'Maqan (Absent)', val: 'A' },
+                                                    { label: 'Daahay (Late)', val: 'L' }
                                                 ].map(st => (
                                                     <button
                                                         key={st.val}
@@ -507,53 +419,7 @@ const TeacherAttendance = () => {
                     </div>
             </div>
 
-            {/* Overall Teacher Stats Table - Long term view */}
-            <div className="mt-10">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Overall Statistics (Life-time Stats)</h2>
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden whitespace-nowrap">
-                        <table className="w-full text-sm text-left">
-                            <thead className="bg-gray-50 text-gray-400 text-[10px] font-bold uppercase tracking-widest">
-                                <tr>
-                                    <th className="px-6 py-4">Teacher</th>
-                                    <th className="px-6 py-4">Present</th>
-                                    <th className="px-6 py-4">Absent</th>
-                                    <th className="px-6 py-4">Late</th>
-                                    <th className="px-6 py-4 text-center">Avg. Check-In</th>
-                                    <th className="px-6 py-4">Performance</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-50 font-medium">
-                                {stats?.stats?.map((teacher, i) => {
-                                    const attendanceRate = teacher.totalDays > 0 
-                                        ? (((teacher.presentCount + teacher.lateCount) / teacher.totalDays) * 100).toFixed(1) 
-                                        : '0';
-                                    return (
-                                        <tr key={i} className="hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-4 font-bold text-gray-900">{teacher.teacherName}</td>
-                                            <td className="px-6 py-4 text-[#2563EB]">{teacher.presentCount}</td>
-                                            <td className="px-6 py-4 text-red-600">{teacher.absentCount}</td>
-                                            <td className="px-6 py-4 text-amber-600">{teacher.lateCount}</td>
-                                            <td className="px-6 py-4 text-left font-mono text-[10px] text-gray-400">
-                                                {teacher.avgCheckIn ? new Date(teacher.avgCheckIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--'}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-24 bg-gray-100 rounded-full h-2 overflow-hidden">
-                                                        <div
-                                                            className={`h-full rounded-full ${Number(attendanceRate) > 90 ? 'bg-emerald-500' : Number(attendanceRate) > 70 ? 'bg-amber-500' : 'bg-red-500'}`}
-                                                            style={{ width: `${attendanceRate}%` }}
-                                                        ></div>
-                                                    </div>
-                                                    <span className="text-xs text-gray-500">{attendanceRate}%</span>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+
             </div>
     );
 };

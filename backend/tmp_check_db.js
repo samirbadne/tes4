@@ -1,20 +1,25 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import AttendanceConfig from './models/AttendanceConfig.js';
-import TeacherAttendance from './models/TeacherAttendance.js';
+import { getAdminFeed, getMyLessonLogs, createLessonLog } from './controllers/lessonLogController.js';
 
 dotenv.config();
 
 const run = async () => {
     try {
-        await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/school');
+        await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/school_db'); // Let's guess the DB name, though we can check config/db.js
         console.log('Connected to MongoDB');
 
-        const configs = await AttendanceConfig.find({});
-        console.log('Attendance Configs:', JSON.stringify(configs, null, 2));
+        const req = { user: { username: 'testuser' }, body: {} };
+        const res = { 
+            status: (s) => ({ json: (d) => console.log('STATUS', s, 'JSON', d) }),
+            json: (d) => console.log('JSON', d)
+        };
 
-        const recentAttendance = await TeacherAttendance.find({}).sort({ createdAt: -1 }).limit(5);
-        console.log('Recent Attendance Records:', JSON.stringify(recentAttendance, null, 2));
+        console.log('--- Testing getAdminFeed ---');
+        await getAdminFeed(req, res);
+        
+        console.log('--- Testing getMyLessonLogs ---');
+        await getMyLessonLogs(req, res);
 
         process.exit(0);
     } catch (err) {

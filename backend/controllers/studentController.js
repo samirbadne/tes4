@@ -60,7 +60,32 @@ export const bulkToggleStudentResultsLock = async (req, res) => {
 // @access  Private/Admin
 export const getStudents = async (req, res) => {
     try {
-        const students = await Student.find({});
+        let { grade, status } = req.query;
+        const filter = {};
+        
+        console.log('--- STUDENT FETCH START ---');
+        console.log('Query:', req.query);
+
+        // Grade Filter: Must be explicit. 'All' means no grade filter.
+        if (grade && typeof grade === 'string' && grade.toLowerCase() !== 'all') {
+            const cleanGrade = grade.trim();
+            if (cleanGrade) {
+                // Exact case-insensitive match for grade name
+                filter.grade = { $regex: new RegExp(`^${cleanGrade.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
+            }
+        }
+        
+        // Status Filter: Default to official students if not specified
+        if (status === 'Enrolled' || !status) {
+            filter.status = { $in: ['Enrolled', 'Active'] };
+        } else if (status && status !== 'All') {
+            filter.status = status;
+        }
+
+        console.log('Final Filter Object:', filter);
+        const students = await Student.find(filter).sort({ name: 1 });
+        console.log(`Found ${students.length} students`);
+        
         res.json(students);
     } catch (error) {
         console.error('Get students error:', error);

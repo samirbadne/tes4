@@ -146,14 +146,43 @@ const getTeacherAttendanceStats = async (req, res) => {
                 avgCheckIn.setHours(h, m, 0, 0);
             }
 
+            const lastCheckIn = s.checkIns.length > 0 ? s.checkIns[s.checkIns.length - 1] : null;
+            const lastCheckOut = s.checkOuts.length > 0 ? s.checkOuts[s.checkOuts.length - 1] : null;
+            
+            // Calculate LIVE duration if checked in but not yet out
+            let liveMinutes = s.totalMinutesWorked;
+            if (lastCheckIn && !lastCheckOut) {
+                const now = new Date();
+                const checkInTime = new Date(lastCheckIn);
+                // Only if same day to avoid issues with old records
+                if (checkInTime.toDateString() === now.toDateString()) {
+                    const diff = (now - checkInTime) / (1000 * 60);
+                    liveMinutes += diff;
+                }
+            }
+
+            // Refine status logic for the LIVE MATRIX
+            // If they have a check-in, they are physically present
+            let currentStatus = 'A'; // Default to Absent
+            if (lastCheckIn) {
+                // Determine if they were late based on the record's status from DB or recalculate?
+                // For now, if they are here, show 'Present' but we can check if it was 'L' or 'A' in DB
+                const dbStatus = s.presentCount > 0 ? 'P' : s.lateCount > 0 ? 'L' : 'A';
+                currentStatus = dbStatus === 'A' ? 'P' : dbStatus; // If 'A' in DB (due to policy), still show 'P' in UI because they arrived
+            }
+
             return {
                 teacherId: t.id,
                 teacherName: t.name,
+                subject: t.subject,
                 presentCount: s.presentCount,
                 absentCount: s.absentCount,
                 lateCount: s.lateCount,
                 totalDays: s.totalDays,
                 avgCheckIn: avgCheckIn,
+                checkIn: lastCheckIn ? new Date(lastCheckIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '-',
+                checkOut: lastCheckOut ? new Date(lastCheckOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '-',
+                status: currentStatus,
                 avgCheckInMinutes: validCheckins.length > 0 ? (validCheckins.reduce((acc, c) => {
                     const d = new Date(c);
                     return acc + (d.getHours() * 60 + d.getMinutes());
@@ -163,26 +192,41 @@ const getTeacherAttendanceStats = async (req, res) => {
                     return acc + (d.getHours() * 60 + d.getMinutes());
                 }, 0) / validCheckouts.length) : 0,
                 consistencyColor: s.lateCount > 3 ? 'text-red-600' : 'text-emerald-600',
-                hoursWorked: (s.totalMinutesWorked / 60).toFixed(1)
+                hoursWorked: (() => {
+                    const totalMinutes = Math.round(liveMinutes); // Use round to avoid 0m for < 30s
+                    const h = Math.floor(totalMinutes / 60);
+                    const m = totalMinutes % 60;
+                    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+                })()
             };
         });
 
         // For the stats displayed in the frontend cards
-        const today = new Date().toISOString().split('T')[0];
-        const todayAttendance = await TeacherAttendance.find({ date: today, academicYear });
+        const totalPresent = processedStats.reduce((acc, s) => acc + s.presentCount, 0);
+        const totalLate = processedStats.reduce((acc, s) => acc + s.lateCount, 0);
+        const totalAbsent = processedStats.reduce((acc, s) => acc + s.absentCount, 0);
+
+        const config = await AttendanceConfig.findOne({ type: 'teacher', isActive: true });
         
         const summary = {
-            present: todayAttendance.filter(a => a.status === 'P').length,
-            late: todayAttendance.filter(a => a.status === 'L').length,
-            absent: todayAttendance.filter(a => a.status === 'A').length,
+            present: totalPresent,
+            late: totalLate,
+            absent: totalAbsent,
             total: allTeachers.length,
             stats: processedStats,
+            attendanceConfig: config || {
+                checkInStart: '06:00',
+                startTime: '07:30',
+                lateTime: '08:00',
+                absentTime: '09:00',
+                checkOutLimit: '18:00'
+            },
             bestTeacher: processedStats.length > 0 ? [...processedStats].sort((a,b) => b.presentCount - a.presentCount)[0] : null,
             mostLateTeacher: processedStats.length > 0 ? [...processedStats].sort((a,b) => b.lateCount - a.lateCount)[0] : null,
             earlyBird: processedStats.length > 0 ? [...processedStats].filter(s => s.totalDays > 0).sort((a,b) => a.avgCheckInMinutes - b.avgCheckInMinutes)[0] : null,
             consistencyKing: processedStats.length > 0 ? [...processedStats].sort((a,b) => b.presentCount - a.presentCount)[0] : null,
             avgAttendance: processedStats.length > 0 
-                ? (processedStats.reduce((acc, s) => acc + (s.totalDays > 0 ? ((s.presentCount + s.lateCount) / s.totalDays) : 1), 0) / processedStats.length * 100).toFixed(1) + '%'
+                ? (processedStats.reduce((acc, s) => acc + (s.totalDays > 0 ? ((s.presentCount + s.lateCount) / s.totalDays) : 0), 0) / processedStats.length * 100).toFixed(1) + '%'
                 : '0%'
         };
 
